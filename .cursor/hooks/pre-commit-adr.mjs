@@ -42,8 +42,12 @@ function isGitCommitCommand(command) {
   return /\bgit\s+commit\b/i.test(command)
 }
 
+function commandOutsideQuotes(command) {
+  return command.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ')
+}
+
 function isHelpOrDryRun(command) {
-  return /(?:^|\s)(?:-h|--help|--dry-run)(?:\s|$)/.test(command)
+  return /(?:^|\s)(?:-h|--help|--dry-run)(?:\s|$)/.test(commandOutsideQuotes(command))
 }
 
 function respond(payload) {
@@ -79,14 +83,6 @@ function gitText(args) {
 function commitTag(subject) {
   const match = /^([a-z]+)(?:\([^)]*\))?!?:/.exec(subject.trim())
   return match?.[1] ?? ''
-}
-
-function messageFromCommand(command) {
-  const long = /(?:^|\s)--message(?:=|\s+)(?:"([^"]*)"|'([^']*)'|(\S+))/
-  const short = /(?:^|\s)-m(?:=|\s+)(?:"([^"]*)"|'([^']*)'|(\S+))/
-  const match = long.exec(command) ?? short.exec(command)
-  if (!match) return ''
-  return match[1] ?? match[2] ?? match[3] ?? ''
 }
 
 function isSrc(filePath) {
@@ -262,12 +258,6 @@ async function main() {
   const input = parseInput(readStdin())
   const command = typeof input.command === 'string' ? input.command : ''
   if (!isGitCommitCommand(command) || isHelpOrDryRun(command)) {
-    respond({ permission: 'allow' })
-    return
-  }
-
-  const attemptedTag = commitTag(messageFromCommand(command))
-  if (SKIP_TAGS.has(attemptedTag)) {
     respond({ permission: 'allow' })
     return
   }
