@@ -15,6 +15,6 @@
 - テスト名は、実装の手順ではなく、振る舞いを書く
 - 一つのテストは、一つの振る舞いに対応する
 - 単体は二種である。関数の単体は薄く、画面を開かない。ファイル名は `*.spec.ts` で、`*.browser.spec.ts` は含めない。網羅率は追わない
-- 画面の単体テストは browser mode である。`*.browser.spec.ts` に書き、`npm run test:browser` で Chromium、Firefox、WebKit を見る（ADR-021）。URL を開いてページをまたぐ確認はしない。総合は本番 URL で人が見る
+- 画面の単体テストは browser mode である。`*.browser.spec.ts` に書き、`npm run test:browser` で Chromium、Firefox、WebKit を見る（ADR-021）。一つだけ見るときは `npm run test:browser:chromium`、`npm run test:browser:firefox`、`npm run test:browser:webkit` を使う。URL を開いてページをまたぐ確認はしない。総合は本番 URL で人が見る
 
 外から見た動きは変えない。
