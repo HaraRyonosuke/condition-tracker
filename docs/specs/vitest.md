@@ -1,6 +1,6 @@
 # Vitest
 
-書き方の基準は [Writing Tests](https://vitest.dev/guide/learn/writing-tests) と [Using Matchers](https://vitest.dev/guide/learn/matchers) である。名前の付け方は [Testing in Practice](https://vitest.dev/guide/learn/testing-in-practice) にある。何を単体にするかは [ADR-009](../adr/archives/009-testing.md) である。このファイルは、push 前に差分へ当てる仕様である。
+書き方の基準は [Writing Tests](https://vitest.dev/guide/learn/writing-tests) と [Using Matchers](https://vitest.dev/guide/learn/matchers) である。名前の付け方は [Testing in Practice](https://vitest.dev/guide/learn/testing-in-practice) にある。何を単体にするかは [ADR-009](../adr/archives/009-testing.md) である。画面の列、スクロール、下端の印は [ADR-021](../adr/021-screen-auto-test.md) である。このファイルは、push 前に差分へ当てる仕様である。
 
 ## 対象
 
@@ -14,7 +14,7 @@
 - プリミティブの一致は `toBe`、形の一致は `toEqual` を使う
 - テスト名は、実装の手順ではなく、振る舞いを書く
 - 一つのテストは、一つの振る舞いに対応する
-- 単体は薄くする。網羅率は追わない。画面を開かない確認に限る
-- ブラウザの自動操作（E2E）は入れない。総合は本番 URL で人が見る
+- 単体は薄くする。網羅率は追わない。画面を開かない確認に限る。ファイル名は `*.spec.ts` で、`*.browser.spec.ts` は含めない
+- 画面の列、スクロール、下端の印は、`*.browser.spec.ts` に書き、`npm run test:browser` で Chromium、Firefox、WebKit を見る（ADR-021）。総合は本番 URL で人が見る
 
 外から見た動きは変えない。
