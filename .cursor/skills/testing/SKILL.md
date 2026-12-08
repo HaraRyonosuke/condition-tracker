@@ -9,7 +9,7 @@ description: 単体テスト（Vitest）を足す・直すとき、本番 URL �
 
 | 何を                                        | 正                                                                  |
 | ------------------------------------------- | ------------------------------------------------------------------- |
-| 何を単体にし、何を総合にするか              | [ADR-009](../../../docs/adr/009-testing.md)                         |
+| 何を単体にし、何を画面で見るか              | [ADR-021](../../../docs/adr/021-screen-auto-test.md)                |
 | 単体の書き方                                | [docs/specs/vitest.md](../../../docs/specs/vitest.md)               |
 | Product Test の項目・結果の書き方と引き継ぎ | [docs/test-items/README.md](../../../docs/test-items/README.md)     |
 | リリースノートの「確認」                    | [docs/releases/README.md](../../../docs/releases/README.md)         |
@@ -18,7 +18,7 @@ description: 単体テスト（Vitest）を足す・直すとき、本番 URL �
 ## 単体テスト
 
 - 置き場は、いまのテストに合わせる。対象と同じディレクトリの `__tests__/` に、`<対象のファイル名>.spec.ts` で置く（例: `src/utils/__tests__/formatCopyText.spec.ts`）
-- ADR-009 の範囲は「画面を開かない確認」である。コンポーネントを mount するテストなど、その範囲を超えるものは書かない。要ると思ったら、書く前に報告して止まる
+- 関数の単体は画面を開かない。画面の単体テストは ADR-021 の browser mode で、`*.browser.spec.ts` に置く。それ以外の種類を足すときは、書く前に報告して止まる
 - 単体を含む作業は、CI の `check` が通るまで完了にしない
 
 ## Product Test
@@ -35,7 +35,7 @@ description: 単体テスト（Vitest）を足す・直すとき、本番 URL �
 
 ## 決めてはいけないこと
 
-- テストの種類と範囲を増やすこと。たとえば結合テストを始めること。ADR-009 の判断を変えることになるので、本人が新しい ADR を決めるまで待つ（[docs/README.md](../../../docs/README.md) の「ドキュメントの書き進め方」）
+- ADR-021 に無い種類のテストを足すこと。たとえば URL を開いてページをまたぐ確認を始めること。本人が新しい ADR を決めるまで待つ（[docs/README.md](../../../docs/README.md) の「ドキュメントの書き進め方」）
 - `product-test.md` の書式を変えること。表の列を足すことも含む。変えたいときは、README を直す案として本人に出す
 - 本人の代わりに `自分` の行を書くこと
 

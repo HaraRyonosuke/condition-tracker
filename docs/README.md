@@ -33,7 +33,6 @@ docs/
     ├── 006-data-persistence.md          # データの保存と持ち出し
     ├── 007-styling.md                   # スタイリング手段の選定
     ├── 008-lint-format.md               # コード規約（Lint とフォーマット）
-    ├── 009-testing.md                   # 単体テストと総合テスト
     ├── 010-ci.md                        # PR での自動チェック（CI）
     ├── 012-ai-usage-and-generated-code.md # AIの使い方と生成コードの扱い
     ├── 013-vercel-static-hosting.md     # 本番の公開先（Vercel へ静的ファイルを置く）
@@ -44,8 +43,10 @@ docs/
     ├── 018-icon-read.md                 # 使っているアイコンの読み方
     ├── 019-adr-dialogue.md              # ADR の下書きを対話で作る（proposed）
     ├── 020-commit-hook-adr-skill.md     # コミット時のフックでADR作成のスキルが起動する仕組み
+    ├── 021-screen-auto-test.md          # 画面テストを自動で完結する道具
     └── archives/                        # 現行ではない ADR
         ├── 005-ai-coding-assistant.md   # AI開発支援ツールの選定（ADR-012 に置換）
+        ├── 009-testing.md               # 単体テストと総合テスト（ADR-021 により superseded）
         └── 011-hosting.md               # 本番の公開先（GitHub Pages。ADR-013 により superseded）
 ```
 
@@ -92,7 +93,7 @@ flowchart LR
 | 詳細設計 | 画面・データ・コピー文面・技術判断                                                                    | [design.md](./design.md)、[ADR](./adr/)、必要なら [conventions.md](./conventions.md)                                                                                                                       |
 | 実装     | スコープどおりのコード。第一稿は Cursor でよい（[ADR-012](./adr/012-ai-usage-and-generated-code.md)） | `src/` と設定                                                                                                                                                                                              |
 | 生成物   | 入れてないメジャー実装の持ち込みを見る。独自性の証明はしない                                          | [ADR-012](./adr/012-ai-usage-and-generated-code.md)。実装の直後、ローカル確認の前                                                                                                                          |
-| テスト   | 壊れていないことを機械で見る                                                                          | `type-check`、lint / format、Vitest の単体（[ADR-009](./adr/009-testing.md)）。PR では同じコマンドを GitHub Actions でも回す（[ADR-010](./adr/010-ci.md)）                                                 |
+| テスト   | 壊れていないことを機械で見る                                                                          | `type-check`、lint / format、関数の単体と画面の単体テスト（[ADR-021](./adr/021-screen-auto-test.md)）。PR では同じコマンドを GitHub Actions でも回す（[ADR-010](./adr/010-ci.md)）                         |
 | 確認     | **ローカル or dev** で受け入れ                                                                        | 入力・コピーなど US の成功条件                                                                                                                                                                             |
 | PR       | 実装〜ローカル確認後に出す                                                                            | 1 US = 1 ブランチ = 1 PR。切り方は [conventions.md](./conventions.md) 第7節。CI `check` が通るまで直す。通過後にコメントと Approve を依頼し、揃ってから merge（[pr-merge](../.cursor/rules/pr-merge.mdc)） |
 
@@ -114,11 +115,11 @@ Vue / Pinia / Vite の使い方が公式に似ることは見ない。施設提�
 
 ### リリーススプリント
 
-| 段階             | やること                                                               | 置き場                                                                              |
-| ---------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| 本番環境への導入 | 利用者が触る HTTPS の公開面へ出す                                      | Vercel（[ADR-013](./adr/013-vercel-static-hosting.md)）。ビルドは Actions           |
-| 確認（総合）     | 本番 URL で受け入れ条件を人が満たすか見る。項目ごとに結果を残す        | 項目と結果は [test-items/](./test-items/README.md)。[ADR-009](./adr/009-testing.md) |
-| リリースノート   | 何が変わったかを短く残す。GitHub Releases からそのファイルへリンクする | [releases/](./releases/)                                                            |
+| 段階             | やること                                                               | 置き場                                                                                       |
+| ---------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 本番環境への導入 | 利用者が触る HTTPS の公開面へ出す                                      | Vercel（[ADR-013](./adr/013-vercel-static-hosting.md)）。ビルドは Actions                    |
+| 確認（総合）     | 本番 URL で受け入れ条件を人が満たすか見る。項目ごとに結果を残す        | 項目と結果は [test-items/](./test-items/README.md)。[ADR-009](./adr/archives/009-testing.md) |
+| リリースノート   | 何が変わったかを短く残す。GitHub Releases からそのファイルへリンクする | [releases/](./releases/)                                                                     |
 
 **確認の定義:** Preview URL だけでは足りない。利用者が使う本番 URL で Product Test をする。1項目ごとに、テスト内容、テスト日、環境ごとの結果、確認者を [test-items/](./test-items/README.md) に書く。新しい Product Test は直近の `product-test.md` をコピーして直す。
 

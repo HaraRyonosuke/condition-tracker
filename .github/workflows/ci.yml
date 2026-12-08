@@ -17,10 +17,12 @@ jobs:
           node-version: '26.9.0'
           cache: npm
       - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run type-check
       - run: npm run lint
       - run: npm run format:check
       - run: npm run test:unit
+      - run: npm run test:browser
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
