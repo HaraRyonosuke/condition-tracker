@@ -1,6 +1,6 @@
 # Vitest
 
-書き方の基準は [Writing Tests](https://vitest.dev/guide/learn/writing-tests) と [Using Matchers](https://vitest.dev/guide/learn/matchers) である。名前の付け方は [Testing in Practice](https://vitest.dev/guide/learn/testing-in-practice) にある。何を単体にするかは [ADR-009](../adr/009-testing.md) である。このファイルは、push 前に差分へ当てる仕様である。
+書き方の基準は [Writing Tests](https://vitest.dev/guide/learn/writing-tests) と [Using Matchers](https://vitest.dev/guide/learn/matchers) である。名前の付け方は [Testing in Practice](https://vitest.dev/guide/learn/testing-in-practice) にある。何を単体にするかは [ADR-009](../adr/archives/009-testing.md) である。このファイルは、push 前に差分へ当てる仕様である。
 
 ## 対象
 

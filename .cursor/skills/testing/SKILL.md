@@ -9,7 +9,7 @@ description: 単体テスト（Vitest）を足す・直すとき、本番 URL �
 
 | 何を                                        | 正                                                                  |
 | ------------------------------------------- | ------------------------------------------------------------------- |
-| 何を単体にし、何を総合にするか              | [ADR-009](../../../docs/adr/009-testing.md)                         |
+| 何を単体にし、何を総合にするか              | [ADR-009](../../../docs/adr/archives/009-testing.md)                |
 | 単体の書き方                                | [docs/specs/vitest.md](../../../docs/specs/vitest.md)               |
 | Product Test の項目・結果の書き方と引き継ぎ | [docs/test-items/README.md](../../../docs/test-items/README.md)     |
 | リリースノートの「確認」                    | [docs/releases/README.md](../../../docs/releases/README.md)         |
