@@ -18,7 +18,7 @@ description: 単体テスト（Vitest）を足す・直すとき、本番 URL �
 ## 単体テスト
 
 - 置き場は、いまのテストに合わせる。対象と同じディレクトリの `__tests__/` に、`<対象のファイル名>.spec.ts` で置く（例: `src/utils/__tests__/formatCopyText.spec.ts`）
-- 単体は画面を開かない。画面をマウントするテストは ADR-021 の browser mode で、`*.browser.spec.ts` に置く。それ以外の種類を足すときは、書く前に報告して止まる
+- 関数の単体は画面を開かない。画面の単体テストは ADR-021 の browser mode で、`*.browser.spec.ts` に置く。それ以外の種類を足すときは、書く前に報告して止まる
 - 単体を含む作業は、CI の `check` が通るまで完了にしない
 
 ## Product Test

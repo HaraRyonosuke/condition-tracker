@@ -58,7 +58,7 @@ ADR-009 の単体は Vitest で、画面を開かない。E2E 自動は入れな
 
 ## 決定
 
-選択肢Bとする。画面のテストは Vitest の browser mode で、画面をマウントし、Chromium、Firefox、WebKit 上の幅、列、スクロールを見て終わる。ブラウザの起動には Playwright をプロバイダとして使う。関数の単体は、いまの Vitest のままである。本番 URL の Product Test は残す。
+選択肢Bとする。browser mode は画面の単体テストである。画面をマウントし、Chromium、Firefox、WebKit 上の幅、列、スクロールを見て終わる。ブラウザの起動には Playwright をプロバイダとして使う。関数の単体は、画面を開かないいまの Vitest のままである。URL を開いてページをまたぐ確認は、この ADR ではしない。本番 URL の Product Test は残す。
 
 ## 理由
 
@@ -75,7 +75,7 @@ ADR-009 の単体は Vitest で、画面を開かない。E2E 自動は入れな
 - この ADR が accepted になるまで、browser mode の依存（`@vitest/browser-playwright` と `playwright`）は入れない。この決定に依存するテストは書かない
 - accepted にしたとき、ADR-009 のステータスを `superseded by ADR-021` にする
 - 引き継ぐもの。関数の単体は Vitest。画面は開かない。書き方の正は [docs/specs/vitest.md](../specs/vitest.md)。本番 URL の Product Test は人が見る。項目は [docs/test-items/README.md](../test-items/README.md)
-- 置き換えるもの。画面の列、スクロール、下端の印は、Vitest の browser mode で見て終わる
+- 置き換えるもの。画面の列、スクロール、下端の印は、画面の単体テストとして Vitest の browser mode で見て終わる。E2E にはしない
 - 画面のテストでは、アプリと同じ CSS（Tailwind）を読み込む。読み込まないと、`md` の幅で列が分かれない
 - accepted のあと、ADR-010 の「E2E は回さない」を、この画面のテストを `check` に含める形へ直す。その直しは、この ADR ではしない
 - どの画面の、どの手順を書くかは、その作業のテストに書く。この ADR は手順の一覧を持たない
@@ -83,7 +83,7 @@ ADR-009 の単体は Vitest で、画面を開かない。E2E 自動は入れな
 
 ## 確認
 
-画面のテストが、`vitest` から三つのブラウザで起動し、成功と失敗で終わる。関数の単体は `npm run test:unit` のままである。本番 URL の Product Test は、人が見た行で残る。
+画面の単体テストが、`vitest` から三つのブラウザで起動し、成功と失敗で終わる。関数の単体は `npm run test:unit` のままである。本番 URL の Product Test は、人が見た行で残る。
 
 ## 補足
 
