@@ -9,6 +9,11 @@
         "timeout": 120
       },
       {
+        "command": "cmd /c node .cursor/hooks/pre-commit-adr.mjs",
+        "matcher": "git\\s+commit",
+        "timeout": 120
+      },
+      {
         "command": "cmd /c node .cursor/hooks/pre-push-refactor.mjs",
         "matcher": "git\\s+push",
         "failClosed": true,

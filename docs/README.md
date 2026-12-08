@@ -41,6 +41,8 @@ docs/
     ├── 016-icon-set.md                  # 画面アイコンのセット（Lucide）
     ├── 017-node-npm-minor-updates.md    # Node.js と npm のマイナー以降の更新
     ├── 018-icon-read.md                 # 使っているアイコンの読み方
+    ├── 019-adr-dialogue.md              # ADR の下書きを対話で作る（proposed）
+    ├── 020-commit-hook-adr-skill.md     # コミット時のフックでADR作成のスキルが起動する仕組み
     ├── 021-screen-auto-test.md          # 画面テストを自動で完結する道具
     └── archives/                        # 現行ではない ADR
         ├── 005-ai-coding-assistant.md   # AI開発支援ツールの選定（ADR-012 に置換）
