@@ -1,6 +1,7 @@
 # 閉じた issue の Actual Estimate を、自分の Size と直接の子 issue の Size の合計にする。
 # XS は 1、S は 2、M は 3、L は 5、XL は 8。Size が空のものは足さない。
 # 開き直したときは空にする。孫の Size は、子の Size に含まれない。
+# 同じ issue の閉じる・開き直すは、重ならずに順に書く。直接の子は 100 件まで足す。
 # ユーザー所有の Project は GITHUB_TOKEN では書けない。secret PROJECT_TOKEN を使う。
 # このファイルが main にあるときだけ動く。
 
@@ -16,6 +17,9 @@ permissions:
 jobs:
   set-actual-estimate:
     runs-on: ubuntu-latest
+    concurrency:
+      group: actual-estimate-${{ github.event.issue.number }}
+      cancel-in-progress: false
     steps:
       - name: Update Actual Estimate
         env:
@@ -68,7 +72,7 @@ jobs:
                         }
                       }
                     }
-                    subIssues(first: 50) {
+                    subIssues(first: 100) {
                       nodes {
                         projectItems(first: 20) {
                           nodes {
