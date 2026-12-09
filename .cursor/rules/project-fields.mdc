@@ -25,6 +25,8 @@ Planned days は、着手時に置く計画の日数である。Elapsed days は
 
 Estimate は複雑さの数値である。Target date は終える目標日である。どちらも #46 まで空にする。
 
+Actual Estimate は、issue を閉じたときに入る複雑さの合計である。自分の Size と、直接の子 issue の Size を足す。XS は 1、S は 2、M は 3、L は 5、XL は 8 である。Size が空のものは足さない。孫の Size は、子の Size に含まれない。開き直したときは空にする。働いた時間ではない。設定は `.github/workflows/actual-estimate.yml`。secret は Actual Days と同じ `PROJECT_TOKEN` である。
+
 いま Project に載っている作業には、Priority、Size、Start date を入れる。手をつけたものから、上の仮の意味で書く。一覧を遡っては埋めない。
 
 ```
