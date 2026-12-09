@@ -1,4 +1,5 @@
 # 新規 issue に US-xx が無いとき、US未定 を付ける。
+# ラベルがリポジトリに無いときは、色 C9C3DC で作ってから付ける。
 # このファイルが main にあるときだけ動く。
 
 name: US未定
@@ -37,5 +38,9 @@ jobs:
           $labels
           EOF
           if [ "$has_us" -eq 0 ] && [ "$has_mark" -eq 0 ]; then
+            found=$(gh label list --repo "$REPO" --limit 100 --json name | jq --arg mark "$MARK" '[.[] | select(.name == $mark)] | length')
+            if [ "$found" -eq 0 ]; then
+              gh label create "$MARK" --repo "$REPO" --description "US-xx が付いていない issue" --color C9C3DC
+            fi
             gh issue edit "$NUMBER" --repo "$REPO" --add-label "$MARK"
           fi
