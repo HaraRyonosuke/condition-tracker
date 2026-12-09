@@ -1,0 +1,41 @@
+# 新規 issue に US-xx が無いとき、US未定 を付ける。
+# このファイルが main にあるときだけ動く。
+
+name: US未定
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  add-label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: US-xx が無ければ US未定 を付ける
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          MARK: US未定
+        run: |
+          set -eu
+          labels=$(gh issue view "$NUMBER" --repo "$REPO" --json labels --jq '.labels[].name')
+          has_us=0
+          has_mark=0
+          while IFS= read -r name; do
+            [ -z "$name" ] && continue
+            case "$name" in
+              US-[0-9][0-9]) has_us=1 ;;
+            esac
+            if [ "$name" = "$MARK" ]; then
+              has_mark=1
+            fi
+          done <<EOF
+          $labels
+          EOF
+          if [ "$has_us" -eq 0 ] && [ "$has_mark" -eq 0 ]; then
+            gh issue edit "$NUMBER" --repo "$REPO" --add-label "$MARK"
+          fi
