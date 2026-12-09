@@ -1,0 +1,155 @@
+# 閉じた issue の Actual Estimate を、自分の Size と直接の子 issue の Size の合計にする。
+# XS は 1、S は 2、M は 3、L は 5、XL は 8。Size が空のものは足さない。
+# 開き直したときは空にする。孫の Size は、子の Size に含まれない。
+# 同じ issue の閉じる・開き直すは、重ならずに順に書く。直接の子は 100 件まで足す。
+# ユーザー所有の Project は GITHUB_TOKEN では書けない。secret PROJECT_TOKEN を使う。
+# このファイルが main にあるときだけ動く。
+
+name: Actual Estimate
+
+on:
+  issues:
+    types: [closed, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  set-actual-estimate:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: actual-estimate-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - name: Update Actual Estimate
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          ISSUE_NODE_ID: ${{ github.event.issue.node_id }}
+          ISSUE_ACTION: ${{ github.event.action }}
+          PROJECT_LOGIN: HaraRyonosuke
+          PROJECT_NUMBER: 4
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "PROJECT_TOKEN がリポジトリの Actions secret にありません。"
+            exit 1
+          fi
+
+          project_ids=$(gh api graphql \
+            -f login="$PROJECT_LOGIN" \
+            -F number="$PROJECT_NUMBER" \
+            -f query='
+              query($login: String!, $number: Int!) {
+                user(login: $login) {
+                  projectV2(number: $number) {
+                    id
+                    field(name: "Actual Estimate") {
+                      ... on ProjectV2FieldCommon { id }
+                    }
+                  }
+                }
+              }' \
+            --jq '.data.user.projectV2.id + " " + .data.user.projectV2.field.id')
+          project_id=${project_ids%% *}
+          field_id=${project_ids##* }
+          if [ -z "$project_id" ] || [ "$project_id" = "null" ] || [ -z "$field_id" ] || [ "$field_id" = "null" ]; then
+            echo "Actual Estimate の欄が見つかりません。"
+            exit 1
+          fi
+
+          payload=$(gh api graphql \
+            -f id="$ISSUE_NODE_ID" \
+            -f query='
+              query($id: ID!) {
+                node(id: $id) {
+                  ... on Issue {
+                    projectItems(first: 20) {
+                      nodes {
+                        id
+                        project { number }
+                        fieldValueByName(name: "Size") {
+                          ... on ProjectV2ItemFieldSingleSelectValue { name }
+                        }
+                      }
+                    }
+                    subIssues(first: 100) {
+                      nodes {
+                        projectItems(first: 20) {
+                          nodes {
+                            project { number }
+                            fieldValueByName(name: "Size") {
+                              ... on ProjectV2ItemFieldSingleSelectValue { name }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }' \
+            --jq '.data.node')
+          item_id=$(jq -r --argjson number "$PROJECT_NUMBER" \
+            '[.projectItems.nodes[] | select(.project.number == $number)][0].id // empty' <<<"$payload")
+          if [ -z "$item_id" ]; then
+            echo "condition tracker project に載っていないので、Actual Estimate は書きません。"
+            exit 0
+          fi
+
+          if [ "$ISSUE_ACTION" != "closed" ]; then
+            gh api graphql \
+              -f project="$project_id" \
+              -f item="$item_id" \
+              -f field="$field_id" \
+              -f query='
+                mutation($project: ID!, $item: ID!, $field: ID!) {
+                  clearProjectV2ItemFieldValue(input: {
+                    projectId: $project
+                    itemId: $item
+                    fieldId: $field
+                  }) {
+                    projectV2Item { id }
+                  }
+                }' >/dev/null
+            echo "Actual Estimate を空にしました。"
+            exit 0
+          fi
+
+          sizes=$(jq -r --argjson number "$PROJECT_NUMBER" '
+            [
+              ([.projectItems.nodes[] | select(.project.number == $number)][0].fieldValueByName.name),
+              (.subIssues.nodes[]? | [.projectItems.nodes[] | select(.project.number == $number)][0].fieldValueByName.name)
+            ]
+            | map(select(. != null))
+            | .[]
+          ' <<<"$payload")
+          total=0
+          while IFS= read -r size; do
+            [ -z "$size" ] && continue
+            case "$size" in
+              XS) total=$((total + 1)) ;;
+              S) total=$((total + 2)) ;;
+              M) total=$((total + 3)) ;;
+              L) total=$((total + 5)) ;;
+              XL) total=$((total + 8)) ;;
+            esac
+          done <<EOF
+          $sizes
+          EOF
+
+          gh api graphql \
+            -f project="$project_id" \
+            -f item="$item_id" \
+            -f field="$field_id" \
+            -F total="$total" \
+            -f query='
+              mutation($project: ID!, $item: ID!, $field: ID!, $total: Float!) {
+                updateProjectV2ItemFieldValue(input: {
+                  projectId: $project
+                  itemId: $item
+                  fieldId: $field
+                  value: { number: $total }
+                }) {
+                  projectV2Item { id }
+                }
+              }' >/dev/null
+          echo "Actual Estimate を ${total} にしました。"
