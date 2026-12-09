@@ -1,13 +1,15 @@
 # Actual Days を condition tracker project に書く。
-# Start date があり、issue が閉じているときだけ、日本時間の日付で
+# Start date があり、issue または PR が閉じているときだけ、日本時間の日付で
 # 閉じた日 − Start date + 1 を入れる。開き直したときと、Start date が空のときは空にする。
 # ユーザー所有の Project は GITHUB_TOKEN では書けない。secret PROJECT_TOKEN を使う。
-# issue の closed / reopened は、このファイルが main にあるときだけ動く。
+# このファイルが main にあるときだけ動く。
 
 name: Actual Days
 
 on:
   issues:
+    types: [closed, reopened]
+  pull_request:
     types: [closed, reopened]
 
 permissions:
@@ -20,9 +22,9 @@ jobs:
       - name: Update Actual Days
         env:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
-          ISSUE_NODE_ID: ${{ github.event.issue.node_id }}
+          ISSUE_NODE_ID: ${{ github.event.issue.node_id || github.event.pull_request.node_id }}
           ISSUE_ACTION: ${{ github.event.action }}
-          CLOSED_AT: ${{ github.event.issue.closed_at }}
+          CLOSED_AT: ${{ github.event.issue.closed_at || github.event.pull_request.closed_at }}
           PROJECT_LOGIN: HaraRyonosuke
           PROJECT_NUMBER: 4
         run: |
@@ -60,6 +62,17 @@ jobs:
               query($id: ID!) {
                 node(id: $id) {
                   ... on Issue {
+                    projectItems(first: 20) {
+                      nodes {
+                        id
+                        project { number }
+                        fieldValueByName(name: "Start date") {
+                          ... on ProjectV2ItemFieldDateValue { date }
+                        }
+                      }
+                    }
+                  }
+                  ... on PullRequest {
                     projectItems(first: 20) {
                       nodes {
                         id
