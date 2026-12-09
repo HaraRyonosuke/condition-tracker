@@ -1,4 +1,5 @@
-# 閉じた issue の Actual Estimate を、自分の Size と直接の子 issue の Size の合計にする。
+# 閉じた issue または PR の Actual Estimate を、自分の Size と直接の子 issue の Size の合計にする。
+# PR に直接の子は無いので、自分の Size だけを入れる。
 # XS は 1、S は 2、M は 3、L は 5、XL は 8。Size が空のものは足さない。
 # 開き直したときは空にする。孫の Size は、子の Size に含まれない。
 # 同じ issue の閉じる・開き直すは、重ならずに順に書く。直接の子は 100 件まで足す。
@@ -10,6 +11,8 @@ name: Actual Estimate
 on:
   issues:
     types: [closed, reopened]
+  pull_request:
+    types: [closed, reopened]
 
 permissions:
   contents: read
@@ -18,13 +21,13 @@ jobs:
   set-actual-estimate:
     runs-on: ubuntu-latest
     concurrency:
-      group: actual-estimate-${{ github.event.issue.number }}
+      group: actual-estimate-${{ github.event.issue.number || github.event.pull_request.number }}
       cancel-in-progress: false
     steps:
       - name: Update Actual Estimate
         env:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
-          ISSUE_NODE_ID: ${{ github.event.issue.node_id }}
+          ISSUE_NODE_ID: ${{ github.event.issue.node_id || github.event.pull_request.node_id }}
           ISSUE_ACTION: ${{ github.event.action }}
           PROJECT_LOGIN: HaraRyonosuke
           PROJECT_NUMBER: 4
@@ -81,6 +84,17 @@ jobs:
                               ... on ProjectV2ItemFieldSingleSelectValue { name }
                             }
                           }
+                        }
+                      }
+                    }
+                  }
+                  ... on PullRequest {
+                    projectItems(first: 20) {
+                      nodes {
+                        id
+                        project { number }
+                        fieldValueByName(name: "Size") {
+                          ... on ProjectV2ItemFieldSingleSelectValue { name }
                         }
                       }
                     }
