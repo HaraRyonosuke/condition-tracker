@@ -76,6 +76,25 @@ describe('食事時刻のダイヤル', () => {
     expect(mealDialLabel('hour', current, 2)).toBe('4')
   })
 
+  it('分が 40 のとき、見える段は 38 から 42', () => {
+    const current = { period: '午後' as const, hour: 2, minute: '40' }
+    expect(mealDialLabel('minute', current, -2)).toBe('38')
+    expect(mealDialLabel('minute', current, -1)).toBe('39')
+    expect(mealDialLabel('minute', current, 0)).toBe('40')
+    expect(mealDialLabel('minute', current, 1)).toBe('41')
+    expect(mealDialLabel('minute', current, 2)).toBe('42')
+  })
+
+  it('午前／午後は、反対側の 1 段より外には出ない', () => {
+    const morning = { period: '午前' as const, hour: 8, minute: '30' }
+    expect(mealDialLabel('period', morning, -2)).toBe('')
+    expect(mealDialLabel('period', morning, 2)).toBe('')
+
+    const evening = { period: '午後' as const, hour: 2, minute: '40' }
+    expect(mealDialLabel('period', evening, -2)).toBe('')
+    expect(mealDialLabel('period', evening, 2)).toBe('')
+  })
+
   it('画面の 12 時間を、コピーの 24 時間に戻す', () => {
     expect(mealHmFrom12h({ period: '午前', hour: 12, minute: '00' })).toBe('00:00')
     expect(mealHmFrom12h({ period: '午後', hour: 12, minute: '00' })).toBe('12:00')
