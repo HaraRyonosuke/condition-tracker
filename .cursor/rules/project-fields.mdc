@@ -21,11 +21,11 @@ Priority は先にやる順である。P0 がいちばん先、P2 があとで�
 
 Size は作業の大きさである。XS がいちばん小さく、XL がいちばん大きい。時間への換算は書かない。
 
-Planned days は、着手時に置く計画の日数である。Elapsed days は、閉じたあとの経過日数である。日本時間の日付で、閉じた日マイナス Start date を入れる。差が 0 のときは 1 にする。Start date が空のときは Elapsed days を書かない。どちらも、働いた時間ではない。
+Planned days は、着手時に置く計画の日数である。Elapsed days は、閉じたあとの経過日数である。日本時間の日付で、閉じた日マイナス Start date を入れる。差が 0 のときは 1 にする。Start date が空のときは Elapsed days を書かない。どちらも、働いた時間ではない。Actual Days は、issue と PR のどちらでも、Start date があるものを閉じたときに入る。開き直したときは空にする。
 
 Estimate は複雑さの数値である。Target date は終える目標日である。どちらも #46 まで空にする。
 
-Actual Estimate は、issue を閉じたときに入る複雑さの合計である。自分の Size と、直接の子 issue の Size を足す。XS は 1、S は 2、M は 3、L は 5、XL は 8 である。Size が空のものは足さない。孫の Size は、子の Size に含まれない。開き直したときは空にする。働いた時間ではない。設定は `.github/workflows/actual-estimate.yml`。secret は Actual Days と同じ `PROJECT_TOKEN` である。
+Actual Estimate は、issue または PR を閉じたときに入る複雑さの合計である。自分の Size と、直接の子 issue の Size を足す。PR に直接の子は無いので、自分の Size だけを入れる。XS は 1、S は 2、M は 3、L は 5、XL は 8 である。Size が空のものは足さない。孫の Size は、子の Size に含まれない。開き直したときは空にする。働いた時間ではない。設定は `.github/workflows/actual-estimate.yml`。secret は Actual Days と同じ `PROJECT_TOKEN` である。
 
 いま Project に載っている作業には、Priority、Size、Start date を入れる。手をつけたものから、上の仮の意味で書く。一覧を遡っては埋めない。
 
