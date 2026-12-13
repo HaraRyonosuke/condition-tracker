@@ -72,7 +72,10 @@ describe('食事時刻の三列', () => {
 
     const field = dialog.querySelector('[role="group"] > div')
     if (!(field instanceof HTMLElement)) throw new Error('時刻欄が無い')
-    const columnsMid = (center(columns[0]).x + center(columns[2]).x) / 2
+    const left = columns[0]
+    const right = columns[2]
+    if (!left || !right) throw new Error('三列が無い')
+    const columnsMid = (center(left).x + center(right).x) / 2
     expect(Math.abs(columnsMid - center(field).x)).toBeLessThan(1)
   })
 })
