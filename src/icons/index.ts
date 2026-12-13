@@ -1,5 +1,7 @@
 import { defineComponent, h } from 'vue'
 import annoyed from './annoyed.svg?raw'
+import arrowDown from './arrow-down.svg?raw'
+import arrowUp from './arrow-up.svg?raw'
 import bath from './bath.svg?raw'
 import chevronsDown from './chevrons-down.svg?raw'
 import clock from './clock.svg?raw'
@@ -32,6 +34,8 @@ function glyph(source: string) {
 }
 
 export const Annoyed = glyph(annoyed)
+export const ArrowDown = glyph(arrowDown)
+export const ArrowUp = glyph(arrowUp)
 export const Bath = glyph(bath)
 export const ChevronsDown = glyph(chevronsDown)
 export const Clock = glyph(clock)

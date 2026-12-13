@@ -40,6 +40,49 @@ export function formatMealDisplay12h(value: string): MealDisplay12h | null {
   return { period, hour, minute }
 }
 
+/** 12-hour screen parts back to copy HH:MM. 午前 12 時は 00、午後 12 時は 12。 */
+export function mealHmFrom12h(display: MealDisplay12h): string {
+  const hour12 = display.hour % 12
+  const hours = display.period === '午後' ? hour12 + 12 : hour12
+  return `${pad(hours)}:${display.minute}`
+}
+
+/** 時は 1〜12 で循環する。 */
+export function shiftMealHour(hour: number, delta: number): number {
+  return ((((hour - 1 + delta) % 12) + 12) % 12) + 1
+}
+
+/** 分は 0〜59 で循環する。 */
+export function shiftMealMinute(minute: number, delta: number): number {
+  return (((minute + delta) % 60) + 60) % 60
+}
+
+/** 午前の上と、午後の下には進まない。 */
+export function shiftMealPeriod(
+  period: MealDisplay12h['period'],
+  delta: number,
+): MealDisplay12h['period'] {
+  const index = period === '午前' ? 0 : 1
+  const next = Math.min(1, Math.max(0, index + delta))
+  return next === 0 ? '午前' : '午後'
+}
+
+export type MealDialColumn = 'hour' | 'minute' | 'period'
+
+/** 選んでいる段を 0 として、その段に出す文字。午前／午後は反対側に 1 回だけ。 */
+export function mealDialLabel(
+  column: MealDialColumn,
+  current: MealDisplay12h,
+  slot: number,
+): string {
+  if (column === 'hour') return String(shiftMealHour(current.hour, slot))
+  if (column === 'minute') return pad(shiftMealMinute(Number(current.minute), slot))
+  if (slot === 0) return current.period
+  if (current.period === '午前' && slot === 1) return '午後'
+  if (current.period === '午後' && slot === -1) return '午前'
+  return ''
+}
+
 /** ISO 8601 with numeric offset. Uses the host local clock, not VPN IP. */
 export function toIsoWithOffset(date: Date): string {
   const offsetMinutes = -date.getTimezoneOffset()
