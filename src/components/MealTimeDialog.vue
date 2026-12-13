@@ -43,6 +43,7 @@ const dialogEl = ref<HTMLDialogElement | null>(null)
 const localTime = ref('00:00')
 const drift = ref(0)
 const dragColumn = ref<MealDialColumn | null>(null)
+const dragPointerId = ref<number | null>(null)
 let closeReason: 'confirm' | 'clear' | 'cancel' = 'cancel'
 
 const display12h = computed(() => {
@@ -83,14 +84,23 @@ function slotStyle(column: MealDialColumn, slot: number) {
   }
 }
 
+function endDialDrag() {
+  dragColumn.value = null
+  dragPointerId.value = null
+  drift.value = 0
+}
+
 function onDialPointerDown(column: MealDialColumn, event: PointerEvent) {
+  if (dragPointerId.value !== null) return
   const target = event.currentTarget
   if (target instanceof HTMLElement) target.setPointerCapture(event.pointerId)
   dragColumn.value = column
+  dragPointerId.value = event.pointerId
   drift.value = 0
 }
 
 function onDialPointerMove(event: PointerEvent) {
+  if (dragPointerId.value !== event.pointerId) return
   const column = dragColumn.value
   if (!column) return
   let fraction = drift.value + event.movementY / ROW
@@ -107,9 +117,9 @@ function onDialPointerMove(event: PointerEvent) {
   drift.value = fraction
 }
 
-function onDialPointerUp() {
-  dragColumn.value = null
-  drift.value = 0
+function onDialPointerUp(event: PointerEvent) {
+  if (dragPointerId.value !== event.pointerId) return
+  endDialDrag()
 }
 
 function syncLocalTime() {
@@ -166,8 +176,7 @@ watch(
     if (isOpen) {
       closeReason = 'cancel'
       syncLocalTime()
-      dragColumn.value = null
-      drift.value = 0
+      endDialDrag()
       if (!el.open) {
         el.showModal()
         await nextTick()
@@ -230,9 +239,7 @@ watch(
         v-on:pointerup="onDialPointerUp"
         v-on:pointercancel="onDialPointerUp"
       >
-        <div
-          class="absolute inset-x-0 top-1/2 h-7 -translate-y-1/2 bg-ink/10 dark:bg-black/75"
-        ></div>
+        <div class="absolute inset-x-0 top-1/2 h-7 -translate-y-1/2 bg-page"></div>
         <div class="grid h-full grid-cols-3">
           <div
             v-for="column in dialColumns"
